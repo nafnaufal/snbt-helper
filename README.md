@@ -3,6 +3,8 @@
 Alat bantu menyiapkan pas foto SNBT langsung di browser, dari Laiblab.
 File tidak diunggah ke server, tidak disimpan, dan tidak masuk analitik.
 
+Demo: https://nafnaufal.github.io/snbt-helper/
+
 > Bukan layanan resmi SNPMB. Preset foto awal (4x6 rasio 2:3, minimal
 > 200x300 px, JPG/JPEG, 40-100 KB, latar polos) dilaporkan media dari
 > sosialisasi SNPMB 2026 dan dapat diubah. Selalu periksa pengumuman resmi
