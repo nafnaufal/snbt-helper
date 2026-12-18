@@ -1,9 +1,11 @@
 export interface PhotoPreset {
+  id: string
   name: string
   aspectWidth: number
   aspectHeight: number
   minWidth: number
   minHeight: number
+  targetWidth: number
   minBytes: number
   maxBytes: number
   formats: string[]
@@ -15,11 +17,13 @@ export interface PhotoPreset {
  * terbaru, jadi preset ini dapat diubah dan bukan syarat resmi final.
  */
 export const SNBT_PHOTO_PRESET: PhotoPreset = {
+  id: 'builtin:snbt',
   name: 'Pas foto SNBT (preset, dapat diubah)',
   aspectWidth: 2,
   aspectHeight: 3,
   minWidth: 200,
   minHeight: 300,
+  targetWidth: 600,
   minBytes: 40_000,
   maxBytes: 100_000,
   formats: ['image/jpeg'],

@@ -4,9 +4,17 @@ import {
   checkPhoto,
   findQualityForRange,
   formatBytes,
-  SNBT_PHOTO_PRESET,
   type PhotoPreset,
 } from './lib/photo'
+import {
+  addCustomPreset,
+  allPresets,
+  loadPresetState,
+  removeCustomPreset,
+  savePresetState,
+  selectedPreset,
+  type PresetState,
+} from './lib/presets'
 import './App.css'
 
 interface LoadedPhoto {
@@ -40,7 +48,12 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [rotation, setRotation] = useState(0)
-  const [preset, setPreset] = useState<PhotoPreset>(SNBT_PHOTO_PRESET)
+  const [presetState, setPresetState] = useState<PresetState>(() =>
+    loadPresetState(window.localStorage),
+  )
+  const [preset, setPreset] = useState<PhotoPreset>(() => selectedPreset(presetState))
+  const [presetName, setPresetName] = useState('')
+  const [presetError, setPresetError] = useState('')
   const [offsetX, setOffsetX] = useState(0.5)
   const [offsetY, setOffsetY] = useState(0.5)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -52,6 +65,41 @@ export default function App() {
         preset,
       )
     : []
+
+  function persistPresetState(next: PresetState) {
+    setPresetState(next)
+    if (!savePresetState(window.localStorage, next)) {
+      setPresetError('Preset tidak bisa disimpan di browser ini (penyimpanan lokal gagal).')
+    }
+  }
+
+  function choosePreset(id: string) {
+    const next = { ...presetState, selectedId: id }
+    setPresetError('')
+    persistPresetState(next)
+    setPreset(selectedPreset(next))
+    setResult(null)
+  }
+
+  function saveAsPreset() {
+    const added = addCustomPreset(presetState, presetName, preset)
+    if (!added.ok) {
+      setPresetError(added.error)
+      return
+    }
+    setPresetError('')
+    setPresetName('')
+    persistPresetState(added.state)
+    setPreset(added.preset)
+  }
+
+  function deletePreset() {
+    const next = removeCustomPreset(presetState, presetState.selectedId)
+    setPresetError('')
+    persistPresetState(next)
+    setPreset(selectedPreset(next))
+    setResult(null)
+  }
 
   async function onFile(file: File | undefined) {
     if (!file) return
@@ -138,6 +186,50 @@ export default function App() {
           selalu periksa pengumuman resmi SNPMB tahun berjalan. Alat ini bukan
           layanan resmi SNPMB.
         </p>
+
+        <fieldset>
+          <legend>Preset</legend>
+          <label>
+            Pilih preset
+            <select
+              value={presetState.selectedId}
+              onChange={(e) => choosePreset(e.target.value)}
+            >
+              {allPresets(presetState).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Nama preset baru
+            <input
+              type="text"
+              value={presetName}
+              maxLength={80}
+              placeholder="Misalnya: pas foto lamaran"
+              onChange={(e) => setPresetName(e.target.value)}
+            />
+          </label>
+          <div className="actions">
+            <button type="button" onClick={saveAsPreset}>
+              Simpan sebagai preset baru
+            </button>
+            {presetState.selectedId.startsWith('custom:') && (
+              <button type="button" onClick={deletePreset}>
+                Hapus preset ini
+              </button>
+            )}
+          </div>
+          {presetError && <p role="alert">{presetError}</p>}
+          <p className="note">
+            Preset buatanmu tersimpan lokal di browser ini (metadata saja, bukan
+            foto) dan bertahan sesudah reload. Mengubah ukuran minimum/maksimum
+            tidak mengubah preset bawaan; simpan sebagai preset baru untuk
+            menyimpannya.
+          </p>
+        </fieldset>
 
         <input
           ref={inputRef}
