@@ -47,13 +47,19 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / 1000).toFixed(1).replace('.', ',')} KB`
 }
 
+function formatAspect(value: number): string {
+  return Number.isInteger(value) ? String(value) : String(value).replace('.', ',')
+}
+
 export function checkPhoto(info: PhotoInfo, preset: PhotoPreset): PhotoCheck[] {
   const ratio = info.width / info.height
   const targetRatio = preset.aspectWidth / preset.aspectHeight
   const ratioOk = Math.abs(ratio - targetRatio) / targetRatio <= 0.02
+  const landscape = preset.aspectWidth > preset.aspectHeight
+  const orientationOk = landscape ? info.width > info.height : info.height > info.width
   return [
     {
-      label: 'Rasio 2:3 (4x6)',
+      label: `Rasio ${formatAspect(preset.aspectWidth)}:${formatAspect(preset.aspectHeight)}`,
       ok: ratioOk,
       detail: `${info.width} x ${info.height} px`,
     },
@@ -63,7 +69,7 @@ export function checkPhoto(info: PhotoInfo, preset: PhotoPreset): PhotoCheck[] {
       detail: `${info.width} x ${info.height} px`,
     },
     {
-      label: 'Format JPG/JPEG',
+      label: 'Format sumber JPG/JPEG (hasil selalu JPG)',
       ok: preset.formats.includes(info.type),
       detail: info.type || 'tidak diketahui',
     },
@@ -73,11 +79,27 @@ export function checkPhoto(info: PhotoInfo, preset: PhotoPreset): PhotoCheck[] {
       detail: formatBytes(info.bytes),
     },
     {
-      label: 'Orientasi vertikal',
-      ok: info.height > info.width,
-      detail: info.height > info.width ? 'vertikal' : 'bukan vertikal',
+      label: landscape ? 'Orientasi horizontal' : 'Orientasi vertikal',
+      ok: orientationOk,
+      detail: info.width > info.height ? 'horizontal' : 'vertikal',
     },
   ]
+}
+
+/**
+ * Ukuran hasil dari lebar crop sumber. targetWidth adalah batas target,
+ * bukan ukuran paksa: tidak pernah upscale melewati crop sumber, dan
+ * minWidth hanya dipenuhi bila sumber memang mampu.
+ */
+export function outputSize(
+  cropWidth: number,
+  preset: PhotoPreset,
+): { width: number; height: number } {
+  const width = Math.max(
+    Math.min(preset.targetWidth, cropWidth),
+    Math.min(preset.minWidth, cropWidth),
+  )
+  return { width, height: Math.round((width * preset.aspectHeight) / preset.aspectWidth) }
 }
 
 /** Kotak crop tengah terbesar dengan rasio target di dalam gambar. */

@@ -5,7 +5,49 @@ import { SNBT_PHOTO_PRESET, type PhotoPreset } from './photo'
  * dan tidak bisa dihapus. Yang tersimpan hanya preset buatan pengguna
  * (metadata saja, bukan foto) dan id preset yang dipilih.
  */
-export const BUILTIN_PRESETS: PhotoPreset[] = [SNBT_PHOTO_PRESET]
+/**
+ * Preset generik adalah nilai awal untuk kemudahan, bukan syarat resmi
+ * instansi mana pun. Semua dapat diubah dan disimpan sebagai preset baru.
+ */
+export const BUILTIN_PRESETS: PhotoPreset[] = [
+  SNBT_PHOTO_PRESET,
+  {
+    id: 'builtin:foto-3x4',
+    name: 'Foto 3x4 (generik, dapat diubah)',
+    aspectWidth: 3,
+    aspectHeight: 4,
+    minWidth: 300,
+    minHeight: 400,
+    targetWidth: 600,
+    minBytes: 40_000,
+    maxBytes: 500_000,
+    formats: ['image/jpeg'],
+  },
+  {
+    id: 'builtin:scan-ktp',
+    name: 'Scan KTP (generik, dapat diubah)',
+    aspectWidth: 85.6,
+    aspectHeight: 54,
+    minWidth: 800,
+    minHeight: 500,
+    targetWidth: 1200,
+    minBytes: 100_000,
+    maxBytes: 2_000_000,
+    formats: ['image/jpeg'],
+  },
+  {
+    id: 'builtin:scan-ijazah',
+    name: 'Scan ijazah A4 landscape (generik, dapat diubah)',
+    aspectWidth: 297,
+    aspectHeight: 210,
+    minWidth: 1000,
+    minHeight: 700,
+    targetWidth: 1600,
+    minBytes: 100_000,
+    maxBytes: 5_000_000,
+    formats: ['image/jpeg'],
+  },
+]
 
 export const PRESETS_STORAGE_KEY = 'snbt-helper:presets:v1'
 

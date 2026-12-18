@@ -14,9 +14,15 @@ Demo: https://snbt.laiblab.my.id/
 
 ## Fitur MVP
 
-- Cek pas foto terhadap preset: rasio, resolusi, format, ukuran file, orientasi.
-- Putar, crop rasio 2:3 dengan geser horizontal/vertikal, resize, konversi ke JPG.
-- Preset ukuran file dapat diubah; hasil pemeriksaan diperbarui langsung.
+- Cek gambar terhadap preset: rasio, resolusi, format sumber, ukuran file, orientasi.
+- Preset bawaan: pas foto SNBT, foto 3x4, scan KTP, scan ijazah A4 landscape.
+  Preset generik adalah nilai awal untuk kemudahan, bukan syarat resmi.
+- Preset buatan pengguna tersimpan lokal di browser (metadata saja, bukan
+  foto), bisa dipilih dan dihapus, bertahan sesudah reload.
+- Putar, crop mengikuti rasio preset dengan geser horizontal/vertikal, resize
+  tanpa upscale, konversi ke JPG.
+- Preset ukuran file dapat diubah; hasil pemeriksaan diperbarui langsung
+  tanpa reload.
 - Kompres JPEG menuju rentang 40-100 KB dengan pencarian kualitas terbatas;
   status target ukuran ditampilkan pada hasil.
 - Unduh hasil sebagai `pas-foto-snbt.jpg`.
@@ -25,7 +31,6 @@ Latar polos dan posisi wajah tidak diperiksa otomatis.
 
 ## Roadmap
 
-- Preset tersimpan buatan pengguna.
 - Pemeriksaan PDF (ukuran, jumlah halaman, format).
 - Gambar ke PDF serta gabung/pisah PDF dengan pdf-lib.
 - Checklist persiapan berkas generik.

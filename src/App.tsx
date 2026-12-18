@@ -4,6 +4,7 @@ import {
   checkPhoto,
   findQualityForRange,
   formatBytes,
+  outputSize,
   type PhotoPreset,
 } from './lib/photo'
 import {
@@ -123,9 +124,15 @@ export default function App() {
       const rotated = rotation % 180 !== 0
       const sourceWidth = rotated ? photo.bitmap.height : photo.bitmap.width
       const sourceHeight = rotated ? photo.bitmap.width : photo.bitmap.height
-      const crop = cropBox(sourceWidth, sourceHeight, 2, 3, offsetX, offsetY)
-      const targetWidth = Math.max(200, Math.min(600, crop.width))
-      const targetHeight = Math.round((targetWidth * 3) / 2)
+      const crop = cropBox(
+        sourceWidth,
+        sourceHeight,
+        preset.aspectWidth,
+        preset.aspectHeight,
+        offsetX,
+        offsetY,
+      )
+      const { width: targetWidth, height: targetHeight } = outputSize(crop.width, preset)
 
       const rotatedCanvas = document.createElement('canvas')
       rotatedCanvas.width = sourceWidth
@@ -181,10 +188,11 @@ export default function App() {
       <section aria-labelledby="foto">
         <h2 id="foto">Cek dan perbaiki pas foto</h2>
         <p className="note">
-          Preset awal: 4x6 rasio 2:3, minimal 200 x 300 px, JPG/JPEG, 40-100 KB,
-          latar polos. Preset ini dapat diubah dan belum tentu syarat resmi final;
-          selalu periksa pengumuman resmi SNPMB tahun berjalan. Alat ini bukan
-          layanan resmi SNPMB.
+          Preset awal pas foto SNBT: 4x6 rasio 2:3, minimal 200 x 300 px,
+          JPG/JPEG, 40-100 KB, latar polos. Preset generik lain (foto 3x4, scan
+          KTP, scan ijazah) adalah nilai awal untuk kemudahan, bukan syarat
+          resmi instansi mana pun. Semua preset dapat diubah; selalu periksa
+          pengumuman resmi tahun berjalan. Alat ini bukan layanan resmi SNPMB.
         </p>
 
         <fieldset>
@@ -292,7 +300,9 @@ export default function App() {
                   Putar 90°
                 </button>
                 <button type="button" onClick={() => void process()} disabled={busy}>
-                  {busy ? 'Memproses…' : 'Crop 2:3, resize, kompres JPG'}
+                  {busy
+                    ? 'Memproses…'
+                    : `Crop ${preset.aspectWidth}:${preset.aspectHeight}, resize, kompres JPG`}
                 </button>
               </div>
             </div>
@@ -314,8 +324,11 @@ export default function App() {
                   ? `Ukuran hasil masuk rentang preset ${formatBytes(preset.minBytes)}-${formatBytes(preset.maxBytes)}.`
                   : `Ukuran hasil belum masuk rentang preset ${formatBytes(preset.minBytes)}-${formatBytes(preset.maxBytes)}. Coba foto lain atau ubah preset.`}
               </p>
-              <a href={result.url} download="pas-foto-snbt.jpg">
-                Unduh pas-foto-snbt.jpg
+              <a
+                href={result.url}
+                download={preset.id === 'builtin:snbt' ? 'pas-foto-snbt.jpg' : 'hasil-gambar.jpg'}
+              >
+                Unduh hasil JPG
               </a>
             </div>
           </div>
@@ -323,7 +336,7 @@ export default function App() {
       </section>
 
       <footer>
-        <p>Roadmap: pemeriksaan PDF, gambar ke PDF, gabung/pisah PDF, preset buatan pengguna.</p>
+        <p>Roadmap: pemeriksaan PDF, gambar ke PDF, gabung/pisah PDF, checklist berkas.</p>
       </footer>
     </main>
   )

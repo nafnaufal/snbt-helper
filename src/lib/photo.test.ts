@@ -5,8 +5,10 @@ import {
   checkPhoto,
   findQualityForRange,
   formatBytes,
+  outputSize,
   SNBT_PHOTO_PRESET,
 } from './photo'
+import { BUILTIN_PRESETS } from './presets'
 
 describe('checkPhoto', () => {
   it('meloloskan foto sesuai preset', () => {
@@ -24,6 +26,42 @@ describe('checkPhoto', () => {
     )
     expect(checks.find((c) => c.label.startsWith('Format'))?.ok).toBe(false)
     expect(checks.find((c) => c.label.startsWith('Ukuran'))?.ok).toBe(false)
+  })
+})
+
+describe('preset generik', () => {
+  it('semua preset bawaan valid dan id unik', () => {
+    expect(new Set(BUILTIN_PRESETS.map((p) => p.id)).size).toBe(BUILTIN_PRESETS.length)
+    for (const preset of BUILTIN_PRESETS) {
+      expect(preset.aspectWidth).toBeGreaterThan(0)
+      expect(preset.minBytes).toBeLessThanOrEqual(preset.maxBytes)
+      expect(preset.formats).toEqual(['image/jpeg'])
+    }
+    expect(BUILTIN_PRESETS.map((p) => p.id)).toEqual([
+      'builtin:snbt',
+      'builtin:foto-3x4',
+      'builtin:scan-ktp',
+      'builtin:scan-ijazah',
+    ])
+  })
+
+  it('ganti preset mengubah kriteria cek, termasuk orientasi landscape', () => {
+    const ijazah = BUILTIN_PRESETS.find((p) => p.id === 'builtin:scan-ijazah')!
+    const checks = checkPhoto(
+      { width: 1485, height: 1050, bytes: 800_000, type: 'image/jpeg' },
+      ijazah,
+    )
+    expect(checks.every((c) => c.ok)).toBe(true)
+    expect(checks.find((c) => c.label.startsWith('Orientasi'))?.label).toContain('horizontal')
+    expect(checks[0].label).toBe('Rasio 297:210')
+  })
+
+  it('outputSize tidak upscale dan mengikuti rasio preset', () => {
+    const ktp = BUILTIN_PRESETS.find((p) => p.id === 'builtin:scan-ktp')!
+    expect(outputSize(2400, ktp)).toEqual({ width: 1200, height: 757 })
+    expect(outputSize(500, ktp).width).toBe(500)
+    expect(outputSize(1200, SNBT_PHOTO_PRESET)).toEqual({ width: 600, height: 900 })
+    expect(outputSize(150, SNBT_PHOTO_PRESET)).toEqual({ width: 150, height: 225 })
   })
 })
 
