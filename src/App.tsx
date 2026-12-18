@@ -1,0 +1,211 @@
+import { useRef, useState } from 'react'
+import {
+  centerCrop,
+  checkPhoto,
+  findQualityForRange,
+  formatBytes,
+  SNBT_PHOTO_PRESET,
+  type PhotoCheck,
+} from './lib/photo'
+import './App.css'
+
+interface LoadedPhoto {
+  file: File
+  bitmap: ImageBitmap
+  url: string
+}
+
+interface ResultPhoto {
+  blob: Blob
+  url: string
+  width: number
+  height: number
+  quality: number
+  inRange: boolean
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Gagal membuat JPEG'))),
+      'image/jpeg',
+      quality,
+    )
+  })
+}
+
+export default function App() {
+  const [photo, setPhoto] = useState<LoadedPhoto | null>(null)
+  const [checks, setChecks] = useState<PhotoCheck[]>([])
+  const [result, setResult] = useState<ResultPhoto | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [rotation, setRotation] = useState(0)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  async function onFile(file: File | undefined) {
+    if (!file) return
+    setError('')
+    setResult(null)
+    setRotation(0)
+    try {
+      const bitmap = await createImageBitmap(file)
+      if (photo) URL.revokeObjectURL(photo.url)
+      setPhoto({ file, bitmap, url: URL.createObjectURL(file) })
+      setChecks(
+        checkPhoto(
+          { width: bitmap.width, height: bitmap.height, bytes: file.size, type: file.type },
+          SNBT_PHOTO_PRESET,
+        ),
+      )
+    } catch {
+      setError('File tidak bisa dibaca sebagai gambar di browser ini. Coba JPG atau PNG.')
+    }
+  }
+
+  async function process() {
+    if (!photo) return
+    setBusy(true)
+    setError('')
+    try {
+      const rotated = rotation % 180 !== 0
+      const sourceWidth = rotated ? photo.bitmap.height : photo.bitmap.width
+      const sourceHeight = rotated ? photo.bitmap.width : photo.bitmap.height
+      const crop = centerCrop(sourceWidth, sourceHeight, 2, 3)
+      const targetWidth = Math.max(200, Math.min(600, crop.width))
+      const targetHeight = Math.round((targetWidth * 3) / 2)
+
+      const rotatedCanvas = document.createElement('canvas')
+      rotatedCanvas.width = sourceWidth
+      rotatedCanvas.height = sourceHeight
+      const rctx = rotatedCanvas.getContext('2d')
+      if (!rctx) throw new Error('Canvas tidak tersedia')
+      rctx.translate(sourceWidth / 2, sourceHeight / 2)
+      rctx.rotate((rotation * Math.PI) / 180)
+      rctx.drawImage(photo.bitmap, -photo.bitmap.width / 2, -photo.bitmap.height / 2)
+
+      const canvas = document.createElement('canvas')
+      canvas.width = targetWidth
+      canvas.height = targetHeight
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Canvas tidak tersedia')
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, targetWidth, targetHeight)
+      ctx.drawImage(rotatedCanvas, crop.x, crop.y, crop.width, crop.height, 0, 0, targetWidth, targetHeight)
+
+      const found = await findQualityForRange(
+        async (quality) => (await canvasToBlob(canvas, quality)).size,
+        SNBT_PHOTO_PRESET.minBytes,
+        SNBT_PHOTO_PRESET.maxBytes,
+      )
+      const blob = await canvasToBlob(canvas, found.quality)
+      if (result) URL.revokeObjectURL(result.url)
+      setResult({
+        blob,
+        url: URL.createObjectURL(blob),
+        width: targetWidth,
+        height: targetHeight,
+        quality: found.quality,
+        inRange: found.inRange,
+      })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Gagal memproses foto.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main>
+      <header>
+        <p className="brand">Laiblab</p>
+        <h1>snbt-helper</h1>
+        <p>
+          Siapkan pas foto SNBT langsung di browser. File tidak diunggah ke server,
+          tidak disimpan, dan tidak masuk analitik.
+        </p>
+      </header>
+
+      <section aria-labelledby="foto">
+        <h2 id="foto">Cek dan perbaiki pas foto</h2>
+        <p className="note">
+          Preset awal: 4x6 rasio 2:3, minimal 200 x 300 px, JPG/JPEG, 40-100 KB,
+          latar polos. Preset ini dapat diubah dan belum tentu syarat resmi final;
+          selalu periksa pengumuman resmi SNPMB tahun berjalan. Alat ini bukan
+          layanan resmi SNPMB.
+        </p>
+
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => void onFile(e.target.files?.[0])}
+        />
+        <button type="button" onClick={() => inputRef.current?.click()}>
+          Pilih foto
+        </button>
+        {error && <p role="alert">{error}</p>}
+
+        {photo && (
+          <div className="grid">
+            <figure>
+              <img src={photo.url} alt="Foto asli yang dipilih" />
+              <figcaption>
+                Asli: {photo.bitmap.width} x {photo.bitmap.height} px,{' '}
+                {formatBytes(photo.file.size)}, {photo.file.type || 'format tidak diketahui'}
+              </figcaption>
+            </figure>
+            <div>
+              <ul className="checks">
+                {checks.map((check) => (
+                  <li key={check.label} data-ok={check.ok}>
+                    <span>{check.ok ? 'Sesuai' : 'Belum'}</span> {check.label} — {check.detail}
+                  </li>
+                ))}
+              </ul>
+              <p className="note">
+                Latar polos dan posisi wajah tidak diperiksa otomatis; periksa sendiri
+                sebelum mengunggah.
+              </p>
+              <div className="actions">
+                <button type="button" onClick={() => setRotation((r) => (r + 90) % 360)}>
+                  Putar 90°
+                </button>
+                <button type="button" onClick={() => void process()} disabled={busy}>
+                  {busy ? 'Memproses…' : 'Crop 2:3, resize, kompres JPG'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {result && (
+          <div className="grid">
+            <figure>
+              <img src={result.url} alt="Hasil pas foto" />
+              <figcaption>
+                Hasil: {result.width} x {result.height} px, {formatBytes(result.blob.size)},
+                kualitas JPEG {Math.round(result.quality * 100)}%
+              </figcaption>
+            </figure>
+            <div>
+              <p>
+                {result.inRange
+                  ? 'Ukuran hasil masuk rentang preset 40-100 KB.'
+                  : 'Ukuran hasil belum masuk rentang preset 40-100 KB. Coba foto lain atau ubah preset.'}
+              </p>
+              <a href={result.url} download="pas-foto-snbt.jpg">
+                Unduh pas-foto-snbt.jpg
+              </a>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <footer>
+        <p>Roadmap: pemeriksaan PDF, gambar ke PDF, gabung/pisah PDF, preset buatan pengguna.</p>
+      </footer>
+    </main>
+  )
+}
