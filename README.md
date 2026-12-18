@@ -3,7 +3,7 @@
 Alat bantu menyiapkan pas foto SNBT langsung di browser, dari Laiblab.
 File tidak diunggah ke server, tidak disimpan, dan tidak masuk analitik.
 
-Demo: https://nafnaufal.github.io/snbt-helper/
+Demo: https://snbt.laiblab.my.id/
 
 ![snbt-helper](docs/screenshot.png)
 
