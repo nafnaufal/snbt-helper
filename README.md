@@ -11,7 +11,8 @@ File tidak diunggah ke server, tidak disimpan, dan tidak masuk analitik.
 ## Fitur MVP
 
 - Cek pas foto terhadap preset: rasio, resolusi, format, ukuran file, orientasi.
-- Putar, crop tengah rasio 2:3, resize, konversi ke JPG.
+- Putar, crop rasio 2:3 dengan geser horizontal/vertikal, resize, konversi ke JPG.
+- Preset ukuran file dapat diubah; hasil pemeriksaan diperbarui langsung.
 - Kompres JPEG menuju rentang 40-100 KB dengan pencarian kualitas terbatas;
   hasil dilaporkan jujur bila rentang tidak tercapai.
 - Unduh hasil sebagai `pas-foto-snbt.jpg`.
@@ -20,7 +21,7 @@ Latar polos dan posisi wajah tidak diperiksa otomatis.
 
 ## Roadmap
 
-- Preset buatan pengguna.
+- Preset tersimpan buatan pengguna.
 - Pemeriksaan PDF (ukuran, jumlah halaman, format).
 - Gambar ke PDF serta gabung/pisah PDF dengan pdf-lib.
 - Checklist persiapan berkas generik.

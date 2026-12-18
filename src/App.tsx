@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import {
-  centerCrop,
+  cropBox,
   checkPhoto,
   findQualityForRange,
   formatBytes,
   SNBT_PHOTO_PRESET,
-  type PhotoCheck,
+  type PhotoPreset,
 } from './lib/photo'
 import './App.css'
 
@@ -36,12 +36,22 @@ function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob>
 
 export default function App() {
   const [photo, setPhoto] = useState<LoadedPhoto | null>(null)
-  const [checks, setChecks] = useState<PhotoCheck[]>([])
   const [result, setResult] = useState<ResultPhoto | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [rotation, setRotation] = useState(0)
+  const [preset, setPreset] = useState<PhotoPreset>(SNBT_PHOTO_PRESET)
+  const [offsetX, setOffsetX] = useState(0.5)
+  const [offsetY, setOffsetY] = useState(0.5)
   const inputRef = useRef<HTMLInputElement>(null)
+
+
+  const checks = photo
+    ? checkPhoto(
+        { width: photo.bitmap.width, height: photo.bitmap.height, bytes: photo.file.size, type: photo.file.type },
+        preset,
+      )
+    : []
 
   async function onFile(file: File | undefined) {
     if (!file) return
@@ -52,12 +62,6 @@ export default function App() {
       const bitmap = await createImageBitmap(file)
       if (photo) URL.revokeObjectURL(photo.url)
       setPhoto({ file, bitmap, url: URL.createObjectURL(file) })
-      setChecks(
-        checkPhoto(
-          { width: bitmap.width, height: bitmap.height, bytes: file.size, type: file.type },
-          SNBT_PHOTO_PRESET,
-        ),
-      )
     } catch {
       setError('File tidak bisa dibaca sebagai gambar di browser ini. Coba JPG atau PNG.')
     }
@@ -71,7 +75,7 @@ export default function App() {
       const rotated = rotation % 180 !== 0
       const sourceWidth = rotated ? photo.bitmap.height : photo.bitmap.width
       const sourceHeight = rotated ? photo.bitmap.width : photo.bitmap.height
-      const crop = centerCrop(sourceWidth, sourceHeight, 2, 3)
+      const crop = cropBox(sourceWidth, sourceHeight, 2, 3, offsetX, offsetY)
       const targetWidth = Math.max(200, Math.min(600, crop.width))
       const targetHeight = Math.round((targetWidth * 3) / 2)
 
@@ -95,8 +99,8 @@ export default function App() {
 
       const found = await findQualityForRange(
         async (quality) => (await canvasToBlob(canvas, quality)).size,
-        SNBT_PHOTO_PRESET.minBytes,
-        SNBT_PHOTO_PRESET.maxBytes,
+        preset.minBytes,
+        preset.maxBytes,
       )
       const blob = await canvasToBlob(canvas, found.quality)
       if (result) URL.revokeObjectURL(result.url)
@@ -168,6 +172,29 @@ export default function App() {
                 Latar polos dan posisi wajah tidak diperiksa otomatis; periksa sendiri
                 sebelum mengunggah.
               </p>
+              <fieldset>
+                <legend>Preset (dapat diubah)</legend>
+                <label>
+                  Ukuran minimum (KB)
+                  <input type="number" min={1} value={preset.minBytes / 1000}
+                    onChange={(e) => setPreset({ ...preset, minBytes: Number(e.target.value) * 1000 })} />
+                </label>
+                <label>
+                  Ukuran maksimum (KB)
+                  <input type="number" min={1} value={preset.maxBytes / 1000}
+                    onChange={(e) => setPreset({ ...preset, maxBytes: Number(e.target.value) * 1000 })} />
+                </label>
+                <label>
+                  Geser crop horizontal
+                  <input type="range" min={0} max={100} value={offsetX * 100}
+                    onChange={(e) => setOffsetX(Number(e.target.value) / 100)} />
+                </label>
+                <label>
+                  Geser crop vertikal
+                  <input type="range" min={0} max={100} value={offsetY * 100}
+                    onChange={(e) => setOffsetY(Number(e.target.value) / 100)} />
+                </label>
+              </fieldset>
               <div className="actions">
                 <button type="button" onClick={() => setRotation((r) => (r + 90) % 360)}>
                   Putar 90°
@@ -192,8 +219,8 @@ export default function App() {
             <div>
               <p>
                 {result.inRange
-                  ? 'Ukuran hasil masuk rentang preset 40-100 KB.'
-                  : 'Ukuran hasil belum masuk rentang preset 40-100 KB. Coba foto lain atau ubah preset.'}
+                  ? `Ukuran hasil masuk rentang preset ${formatBytes(preset.minBytes)}-${formatBytes(preset.maxBytes)}.`
+                  : `Ukuran hasil belum masuk rentang preset ${formatBytes(preset.minBytes)}-${formatBytes(preset.maxBytes)}. Coba foto lain atau ubah preset.`}
               </p>
               <a href={result.url} download="pas-foto-snbt.jpg">
                 Unduh pas-foto-snbt.jpg

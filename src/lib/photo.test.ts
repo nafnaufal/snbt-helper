@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   centerCrop,
+  cropBox,
   checkPhoto,
   findQualityForRange,
   formatBytes,
@@ -53,5 +54,13 @@ describe('findQualityForRange', () => {
 describe('formatBytes', () => {
   it('memformat KB dengan koma desimal', () => {
     expect(formatBytes(80_500)).toBe('80,5 KB')
+  })
+})
+
+describe('cropBox', () => {
+  it('menggeser crop mengikuti offset', () => {
+    expect(cropBox(1200, 900, 2, 3, 0, 0.5).x).toBe(0)
+    expect(cropBox(1200, 900, 2, 3, 1, 0.5).x).toBe(600)
+    expect(cropBox(600, 1200, 2, 3, 0.5, 1).y).toBe(300)
   })
 })

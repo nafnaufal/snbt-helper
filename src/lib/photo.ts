@@ -92,6 +92,24 @@ export function centerCrop(
   return { x: 0, y: Math.floor((height - cropHeight) / 2), width, height: cropHeight }
 }
 
+/** Kotak crop rasio target dengan posisi geser 0..1 pada sumbu bebas. */
+export function cropBox(
+  width: number,
+  height: number,
+  aspectWidth: number,
+  aspectHeight: number,
+  offsetX = 0.5,
+  offsetY = 0.5,
+): { x: number; y: number; width: number; height: number } {
+  const base = centerCrop(width, height, aspectWidth, aspectHeight)
+  const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+  return {
+    ...base,
+    x: Math.round((width - base.width) * clamp01(offsetX)),
+    y: Math.round((height - base.height) * clamp01(offsetY)),
+  }
+}
+
 export interface QualityResult {
   quality: number
   bytes: number

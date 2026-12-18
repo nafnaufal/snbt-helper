@@ -29,3 +29,7 @@ figcaption { color: #526071; margin-top: 8px; font-size: 14px; }
 .checks li[data-ok='true'] span { color: #067647; }
 .checks li[data-ok='false'] span { color: #b42318; }
 footer { margin-top: 56px; color: #526071; border-top: 1px solid #d8dce2; padding-top: 16px; }
+
+fieldset { border: 1px solid #d8dce2; margin-top: 20px; display: grid; gap: 12px; }
+fieldset label { display: grid; gap: 6px; font-size: 14px; }
+fieldset input[type='number'] { min-height: 40px; padding: 6px 10px; font: inherit; }
