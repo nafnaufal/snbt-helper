@@ -119,7 +119,7 @@ export interface QualityResult {
 /**
  * Cari kualitas JPEG yang ukuran hasilnya masuk rentang target.
  * encode(quality) mengembalikan ukuran byte hasil encode pada kualitas itu.
- * Pencarian biner terbatas; hasil jujur bila rentang tidak tercapai.
+ * Pencarian biner terbatas; status rentang dikembalikan apa adanya.
  */
 export async function findQualityForRange(
   encode: (quality: number) => Promise<number>,

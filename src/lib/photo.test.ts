@@ -45,7 +45,7 @@ describe('findQualityForRange', () => {
     expect(result.bytes).toBeLessThanOrEqual(100_000)
   })
 
-  it('jujur bila rentang tidak tercapai', async () => {
+  it('menandai rentang yang tidak tercapai', async () => {
     const result = await findQualityForRange(async () => 500_000, 40_000, 100_000)
     expect(result.inRange).toBe(false)
   })

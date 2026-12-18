@@ -16,7 +16,7 @@ Demo: https://nafnaufal.github.io/snbt-helper/
 - Putar, crop rasio 2:3 dengan geser horizontal/vertikal, resize, konversi ke JPG.
 - Preset ukuran file dapat diubah; hasil pemeriksaan diperbarui langsung.
 - Kompres JPEG menuju rentang 40-100 KB dengan pencarian kualitas terbatas;
-  hasil dilaporkan jujur bila rentang tidak tercapai.
+  status target ukuran ditampilkan pada hasil.
 - Unduh hasil sebagai `pas-foto-snbt.jpg`.
 
 Latar polos dan posisi wajah tidak diperiksa otomatis.
