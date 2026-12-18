@@ -164,7 +164,7 @@ export default function App() {
               <ul className="checks">
                 {checks.map((check) => (
                   <li key={check.label} data-ok={check.ok}>
-                    <span>{check.ok ? 'Sesuai' : 'Belum'}</span> {check.label} — {check.detail}
+                    <span>{check.ok ? 'Sesuai' : 'Belum'}</span> {check.label}: {check.detail}
                   </li>
                 ))}
               </ul>
