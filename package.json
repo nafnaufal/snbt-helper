@@ -24,5 +24,6 @@
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
   },
-  "description": "Siapkan pas foto SNBT lokal di browser: cek preset, crop 2:3, resize, kompres JPG 40-100 KB."
+  "description": "Siapkan pas foto SNBT lokal di browser: cek preset, crop 2:3, resize, kompres JPG 40-100 KB.",
+  "license": "MIT"
 }
